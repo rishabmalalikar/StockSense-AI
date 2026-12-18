@@ -25,3 +25,13 @@ Use Python 3.11 as specified in the supplied project brief when available. The c
 5. python -m pip install --upgrade pip
 6. python -m pip install -r requirements.txt
 7. python -m pytest
+
+## Stage 2: ingest and validate
+
+After activating the project environment, run `python -m ml.cli ingest` to download adjusted daily OHLCV data for the configured NSE symbols and `^NSEI`. Each symbol is cached under `data/raw/`; a cache younger than one day is reused. Run `python -m ml.cli ingest --force` to request fresh data. Validation writes `data/processed/prices.parquet` and `data/processed/quality_report.csv`.
+
+The downloader continues when a ticker fails and reports failed symbols. Yahoo Finance is unofficial and may rate-limit or return incomplete history. Review `quality_report.csv` before using data in later stages. No live investor recommendations are generated at this stage.
+
+## Stage 2 run snapshot
+
+The first Yahoo Finance run completed for 50 stocks plus `^NSEI`: 137,751 long-format rows, 2,701 benchmark-calendar rows per ticker, 44 pass / 7 warn / 0 fail in the quality report. The warning rows flag six zero-volume streaks and one daily price move above 40% for TMPV. These need review before training; the warning labels are not claims that the data is wrong. The second ingest reused the cache in about 1.2 seconds. Synthetic offline suite: 12 tests passed.
