@@ -1,0 +1,9 @@
+horizons:
+  - 20
+  - 126
+  - 252
+start_date: "2016-01-01"
+benchmark: "^NSEI"
+costs:
+  brokerage_tax_per_side: 0.001
+  slippage_per_side: 0.0005
