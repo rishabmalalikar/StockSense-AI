@@ -10,7 +10,7 @@
 - Complete: yfinance downloader with 10-symbol batches, three retries with exponential backoff, one-day Parquet cache, and per-symbol failure reporting.
 - Complete: benchmark-calendar validation, duplicate removal, short-gap price-only forward fill, >5% missing-data exclusion, LONG history eligibility, and CSV/Parquet outputs.
 - Complete in code: PostgreSQL schema for instruments, source prices, clean prices, ingestion runs, and quality reports; Python load/read functions use parameterized SQL and psycopg.
-- Data run: 50 stocks plus `^NSEI`; 137,751 source rows (about 2,701 trading dates per ticker); cleaned snapshot has 135,050 rows across 50 symbols after holding TMPV out for review.
+- Data snapshot: PostgreSQL contains 138,101 source rows for 50 stocks plus `^NSEI`; the clean snapshot has 135,050 rows across 50 symbols after holding TMPV out for review.
 - Quality summary: 44 pass, 7 warn, 0 fail. Warnings are six zero-volume streak flags and one >40% daily move flag for TMPV; review before later modeling.
 - Cache check: second run reused the cached files and completed in about 1.2 seconds.
 - Offline tests: 15 passed, including schema, Python-to-database row conversion, gap fill, and suspicious-move exclusion checks.

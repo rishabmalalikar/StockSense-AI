@@ -34,7 +34,7 @@ The downloader continues when a ticker fails and reports failed symbols. Yahoo F
 
 ## Stage 2 run snapshot
 
-The first Yahoo Finance run completed for 50 stocks plus `^NSEI`: 137,751 source rows (about 2,701 trading dates per ticker). The cleaned snapshot contains 135,050 rows across 50 symbols (49 stocks plus the benchmark); TMPV is held out of the clean table until its >40% daily move is reviewed. The quality report shows 44 pass / 7 warn / 0 fail, including six zero-volume streak flags and the TMPV price-move flag. The second ingest reused the cache in about 1.2 seconds. Synthetic offline suite: 15 tests passed.
+The first Yahoo Finance run completed for 50 stocks plus `^NSEI`: 138,101 source rows stored in PostgreSQL across 51 symbols (about 2,708 trading dates per symbol on average). The cleaned snapshot contains 135,050 rows across 50 symbols (49 stocks plus the benchmark); TMPV is held out of the clean table until its >40% daily move is reviewed. The quality report shows 44 pass / 7 warn / 0 fail, including six zero-volume streak flags and the TMPV price-move flag. The second ingest reused the cache in about 1.2 seconds. Synthetic offline suite: 15 tests passed.
 
 ## PostgreSQL market data
 
@@ -43,3 +43,7 @@ PostgreSQL now has a normalized schema for instruments, provider prices, cleaned
 ## PostgreSQL load completed
 
 The local PostgreSQL 16 container is healthy. The Stage 2 data is loaded: 51 instruments, 138,101 source-price rows, 135,050 clean-price rows, and 51 quality reports. The clean table excludes TMPV until its large-move flag is reviewed. The database is stored in the named Docker volume; the local connection settings are in the ignored `.env` file.
+
+## First exploration notebook
+
+Start the database with `docker compose up -d`, open `notebooks/01_explore_market_data.ipynb` in VS Code, select the project `.venv` Python kernel, and choose **Run All**. It summarizes coverage and quality from PostgreSQL, then compares example stocks with NIFTY 50 using the project’s 20 / 126 / 252 trading-session horizons. The outputs describe historical data, not live recommendations.
