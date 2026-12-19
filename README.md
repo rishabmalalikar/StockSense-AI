@@ -39,3 +39,7 @@ The first Yahoo Finance run completed for 50 stocks plus `^NSEI`: 137,751 source
 ## PostgreSQL market data
 
 PostgreSQL now has a normalized schema for instruments, provider prices, cleaned prices, ingestion runs, and data-quality summaries. Copy `.env.example` to `.env`, start PostgreSQL with Docker Compose, then run `python -m ml.cli db-init`, `python -m ml.cli db-load`, and `python -m ml.cli db-read`. See `docs/db.md` for the table design and query flow. PostgreSQL is the durable source for analysis; Parquet remains the local download cache and reproducible Stage 2 artifact.
+
+## PostgreSQL load completed
+
+The local PostgreSQL 16 container is healthy. The Stage 2 data is loaded: 51 instruments, 138,101 source-price rows, 135,050 clean-price rows, and 51 quality reports. The clean table excludes TMPV until its large-move flag is reviewed. The database is stored in the named Docker volume; the local connection settings are in the ignored `.env` file.

@@ -74,6 +74,10 @@ erDiagram
 
 For future data refreshes, run `python -m ml.cli ingest`. It reuses fresh cache files, validates the data, and upserts source prices while replacing the clean-price snapshot.
 
+## Loaded database snapshot
+
+The current local run has 51 instruments, 138,101 source-price rows, 135,050 clean-price rows, and 51 quality reports. `TMPV` is present in source prices and the quality report but held out of `clean_prices` pending review.
+
 ## Python access
 
 `ml.db.read_clean_prices()` runs a parameterized query and returns a DataFrame. For example:
@@ -86,5 +90,3 @@ print(prices.head())
 ```
 
 The SQL migration is `db/migrations/001_market_data.sql`. Re-running `db-init` is safe because it uses `CREATE TABLE IF NOT EXISTS`.
-
-

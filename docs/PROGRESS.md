@@ -14,5 +14,5 @@
 - Quality summary: 44 pass, 7 warn, 0 fail. Warnings are six zero-volume streak flags and one >40% daily move flag for TMPV; review before later modeling.
 - Cache check: second run reused the cached files and completed in about 1.2 seconds.
 - Offline tests: 15 passed, including schema, Python-to-database row conversion, gap fill, and suspicious-move exclusion checks.
-- Pending live DB verification: this machine does not expose `psql` or Docker on PATH. Start PostgreSQL, configure `.env`, then run `db-init`, `db-load`, and `db-read`.
+- Live database verified: the PostgreSQL 16 Compose container is healthy. Run 1 loaded 51 instruments, 138,101 source-price rows, 135,050 clean-price rows, and 51 per-symbol quality reports.
 - Limitations: Yahoo Finance is unofficial; adjusted prices, corporate actions, holidays, and historical membership can require manual review.
