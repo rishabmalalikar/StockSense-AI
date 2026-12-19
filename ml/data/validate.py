@@ -13,7 +13,7 @@ from ml.data.ingest import PRICE_COLUMNS, RAW_DATA_DIR, _normalise_symbol_frame,
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 PRICE_FIELDS = ["Open", "High", "Low", "Close"]
-OUTPUT_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "volume"]
+OUTPUT_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "volume", "price_was_filled"]
 
 
 def _max_true_streak(values: pd.Series) -> int:
@@ -27,6 +27,7 @@ def _max_true_streak(values: pd.Series) -> int:
 def _fill_short_gaps(frame: pd.DataFrame, calendar: pd.DatetimeIndex, max_gap: int = 3) -> pd.DataFrame:
     """Fill OHLC prices only when an entire missing run is at most max_gap."""
     aligned = frame.reindex(calendar).copy()
+    aligned["price_was_filled"] = False
     missing = aligned["Close"].isna()
     if not missing.any():
         return aligned
@@ -41,6 +42,7 @@ def _fill_short_gaps(frame: pd.DataFrame, calendar: pd.DatetimeIndex, max_gap: i
         previous = aligned.iloc[first_position - 1][PRICE_FIELDS]
         for position in gap_positions:
             aligned.loc[position, PRICE_FIELDS] = previous
+            aligned.loc[position, "price_was_filled"] = True
     # Volume remains missing: inventing volume would make liquidity features misleading.
     return aligned
 
@@ -108,6 +110,7 @@ def validate_prices(
         history_days = int(frame["Close"].notna().sum())
         long_eligible = history_days >= 3 * 252
         dropped = bool(symbol != benchmark_symbol and missing_pct > 0.05)
+        excluded_quality = bool(invalid_price_count or invalid_ohlc_count or large_move_count)
 
         reasons: list[str] = []
         if dropped:
@@ -142,10 +145,14 @@ def validate_prices(
             "max_zero_volume_streak": zero_volume_streak,
             "long_horizon_eligible": long_eligible,
             "dropped_for_missing_data": dropped,
+            "excluded_from_clean": bool(dropped or excluded_quality),
             "reason": "; ".join(reasons),
         })
         if dropped:
             logger.warning("Dropping %s from all horizons: %.2f%% missing benchmark dates", symbol, missing_pct * 100)
+        if excluded_quality:
+            logger.warning("Excluding %s from clean prices until its price-quality flag is reviewed", symbol)
+        if dropped or excluded_quality:
             continue
         if expected_count:
             aligned["Symbol"] = symbol

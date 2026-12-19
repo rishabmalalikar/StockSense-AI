@@ -34,4 +34,8 @@ The downloader continues when a ticker fails and reports failed symbols. Yahoo F
 
 ## Stage 2 run snapshot
 
-The first Yahoo Finance run completed for 50 stocks plus `^NSEI`: 137,751 long-format rows, 2,701 benchmark-calendar rows per ticker, 44 pass / 7 warn / 0 fail in the quality report. The warning rows flag six zero-volume streaks and one daily price move above 40% for TMPV. These need review before training; the warning labels are not claims that the data is wrong. The second ingest reused the cache in about 1.2 seconds. Synthetic offline suite: 12 tests passed.
+The first Yahoo Finance run completed for 50 stocks plus `^NSEI`: 137,751 source rows (about 2,701 trading dates per ticker). The cleaned snapshot contains 135,050 rows across 50 symbols (49 stocks plus the benchmark); TMPV is held out of the clean table until its >40% daily move is reviewed. The quality report shows 44 pass / 7 warn / 0 fail, including six zero-volume streak flags and the TMPV price-move flag. The second ingest reused the cache in about 1.2 seconds. Synthetic offline suite: 15 tests passed.
+
+## PostgreSQL market data
+
+PostgreSQL now has a normalized schema for instruments, provider prices, cleaned prices, ingestion runs, and data-quality summaries. Copy `.env.example` to `.env`, start PostgreSQL with Docker Compose, then run `python -m ml.cli db-init`, `python -m ml.cli db-load`, and `python -m ml.cli db-read`. See `docs/db.md` for the table design and query flow. PostgreSQL is the durable source for analysis; Parquet remains the local download cache and reproducible Stage 2 artifact.

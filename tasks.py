@@ -6,6 +6,9 @@ import sys
 COMMANDS = {
     "setup": [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"],
     "ingest": [sys.executable, "-m", "ml.cli", "ingest"],
+    "db-init": [sys.executable, "-m", "ml.cli", "db-init"],
+    "db-load": [sys.executable, "-m", "ml.cli", "db-load"],
+    "db-read": [sys.executable, "-m", "ml.cli", "db-read"],
     "eda": [sys.executable, "-m", "ml.cli", "eda"],
     "features": [sys.executable, "-m", "ml.cli", "features"],
     "train": [sys.executable, "-m", "ml.cli", "train"],
