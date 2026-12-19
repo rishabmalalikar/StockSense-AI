@@ -16,3 +16,11 @@
 - Offline tests: 15 passed, including schema, Python-to-database row conversion, gap fill, and suspicious-move exclusion checks.
 - Live database verified: the PostgreSQL 16 Compose container is healthy. Run 1 loaded 51 instruments, 138,101 source-price rows, 135,050 clean-price rows, and 51 per-symbol quality reports.
 - Limitations: Yahoo Finance is unofficial; adjusted prices, corporate actions, holidays, and historical membership can require manual review.
+
+## Stage 3 — Targets and baseline
+
+- Complete: reusable target generation compares each stock's future 20/126/252-session return with NIFTY 50 on the same benchmark trading calendar. Rows with filled endpoint prices or unavailable future horizons are omitted.
+- Complete: historical momentum features use only trailing prices available at each as-of date.
+- Complete: an equal-weight top-10 momentum baseline is evaluated on the later 30% of dates, rebalancing every horizon to avoid overlapping holding periods.
+- Live database notebook run: 125,819 / 120,625 / 114,451 target rows for 20 / 126 / 252 sessions. The out-of-sample baseline used 40 / 6 / 3 holding periods and beat NIFTY 50 in 67.5% / 100% / 100% of them, before costs.
+- Caution: the 126- and 252-session results have very few periods; all results are gross of costs and use today's index constituents across history. They are preliminary and are not recommendations.

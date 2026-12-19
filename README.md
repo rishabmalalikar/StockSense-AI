@@ -47,3 +47,7 @@ The local PostgreSQL 16 container is healthy. The Stage 2 data is loaded: 51 ins
 ## First exploration notebook
 
 Start the database with `docker compose up -d`, open `notebooks/01_explore_market_data.ipynb` in VS Code, select the project `.venv` Python kernel, and choose **Run All**. It summarizes coverage and quality from PostgreSQL, then compares example stocks with NIFTY 50 using the project’s 20 / 126 / 252 trading-session horizons. The outputs describe historical data, not live recommendations.
+
+## Forward targets and baseline
+
+Open `notebooks/02_targets_and_baseline.ipynb` with the **Python (Stock Advisor .venv)** kernel. It builds forward stock-versus-NIFTY-50 return labels, creates historical momentum scores, and evaluates an equal-weight top-10 baseline on the later 30% of benchmark dates using non-overlapping holding periods. The baseline is gross of costs and is only a historical learning exercise; see `docs/modeling.md` for the target definition and limitations.
