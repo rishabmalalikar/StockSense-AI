@@ -42,3 +42,17 @@ The first model is a `StandardScaler` plus logistic regression pipeline, trained
 | 252 sessions | 0.513 | 22.52 pp | 30.11 pp | 3 |
 
 The classifier's mean top-10 excess return is below the momentum baseline at each horizon. The ROC AUC values are near 0.5. This single experiment gives no reason to use the classifier for recommendations. Results are gross of costs; the mid- and long-horizon samples are especially small.
+
+## Walk-forward evaluation and cost assumptions
+
+The expanding-window notebook begins with 60% of benchmark dates for training and evaluates four consecutive 10% folds. For each fold, training rows are purged unless their target end date is strictly before the fold start. Test labels are kept only when their target end date falls inside that fold. The training window expands with each fold.
+
+At each rebalance, the model and momentum baseline each hold an equal-weight top 10 for the horizon, using the same candidate rows and dates. One-way turnover is half the sum of absolute weight changes. The estimated transaction cost is two times one-way turnover times configured per-side brokerage/tax plus slippage; initial entry and final liquidation are charged. Current settings are 0.10% brokerage/tax and 0.05% slippage per side. NIFTY 50 is treated as passive and incurs no modeled costs.
+
+| Horizon | Folds | Holding periods | Model net excess | Momentum net excess | Model ROC AUC |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 sessions | 4 | 52 | 0.61 pp | 0.85 pp | 0.488 |
+| 126 sessions | 4 | 8 | 8.66 pp | 6.76 pp | 0.523 |
+| 252 sessions | 4 | 4 | 22.84 pp | 26.12 pp | 0.544 |
+
+The classifier's net mean excess return is higher than the momentum baseline only at 126 sessions. There are only 8 mid-horizon and 4 long-horizon holding periods, so those estimates are unstable. Transaction costs are simplified, survivorship bias remains, and the NIFTY comparison is gross. These results are not suitable for direct UI recommendations.

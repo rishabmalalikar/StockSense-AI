@@ -59,3 +59,7 @@ Open `notebooks/03_model_features.ipynb` with the **Python (Stock Advisor .venv)
 ## First model experiment
 
 Run `notebooks/04_train_first_model.ipynb` with the project kernel to train a logistic regression classifier for each horizon and compare its held-out top-10 picks with the momentum baseline. The chronological split purges training labels that reach into the test period. The first classifier underperformed the momentum baseline on this dataset, so it is an experiment rather than a candidate for the UI. See `docs/modeling.md` for the metrics and caveats.
+
+## Walk-forward evaluation
+
+Run `notebooks/05_walk_forward_costs.ipynb` to compare expanding-window logistic models with the momentum baseline after configured trading costs. The notebook uses four chronological test folds and purges training labels that cross each fold boundary. See `docs/modeling.md` for assumptions and preliminary results.

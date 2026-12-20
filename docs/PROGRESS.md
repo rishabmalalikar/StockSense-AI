@@ -39,3 +39,11 @@
 - Held-out ROC AUC: 0.493 / 0.527 / 0.513. Model top-10 mean excess return was 0.91 / 10.12 / 22.52 percentage points versus the momentum baseline's 1.00 / 12.77 / 30.11.
 - Outcome: the first classifier did not beat the momentum baseline on mean excess return at any horizon. Keep the simple baseline as the current reference; do not treat this classifier as a recommendation model.
 - Caveats: one chronological split, only 6 and 3 long-horizon periods, no transaction costs, and current-constituent survivorship bias.
+
+## Stage 6 — Walk-forward evaluation with costs
+
+- Complete: expanding-window evaluation with 60% initial training and four consecutive 10% test folds. Training target windows that cross a fold start are purged; test labels must end inside the fold.
+- Complete: logistic and momentum top-10 portfolios use the same fold dates, equal weights, and non-overlapping horizon holds. Costs are applied to purchases, rebalances, and final liquidation.
+- Costs: configured brokerage/tax (0.10%) plus slippage (0.05%) per side. These are estimates; NIFTY 50 is treated as passive and has no modeled trading cost.
+- Net mean excess return over NIFTY 50: model vs momentum was 0.61 vs 0.85 pp (20 sessions, 52 periods), 8.66 vs 6.76 pp (126 sessions, 8 periods), and 22.84 vs 26.12 pp (252 sessions, 4 periods).
+- Outcome: classifier beat the baseline only in the mid-horizon mean, with a small sample. It still does not establish a stable recommendation model.
