@@ -24,3 +24,10 @@
 - Complete: an equal-weight top-10 momentum baseline is evaluated on the later 30% of dates, rebalancing every horizon to avoid overlapping holding periods.
 - Live database notebook run: 125,819 / 120,625 / 114,451 target rows for 20 / 126 / 252 sessions. The out-of-sample baseline used 40 / 6 / 3 holding periods and beat NIFTY 50 in 67.5% / 100% / 100% of them, before costs.
 - Caution: the 126- and 252-session results have very few periods; all results are gross of costs and use today's index constituents across history. They are preliminary and are not recommendations.
+
+## Stage 4 — Explainable model features
+
+- Complete: reusable technical features include 20/126/252-session momentum excess versus NIFTY 50, 20/60-session annualized realized volatility, relative volatility, 20/50/200-session moving-average distance, and RSI-14.
+- Complete: supervised dataset builder joins trailing features to future excess-return labels and drops rows with incomplete feature windows or labels.
+- Notebook: `notebooks/03_model_features.ipynb` ran against PostgreSQL; no missing values remain in the generated model inputs.
+- Next: train a simple classifier with chronological date splits and compare its ranking with the Stage 3 momentum baseline.

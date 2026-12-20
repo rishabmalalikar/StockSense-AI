@@ -20,3 +20,13 @@ Reported performance is gross of brokerage, taxes, slippage, and market impact. 
 ## Learning sequence
 
 Use the baseline as the reference point. Add explainable features next, then train and evaluate a model using the same forward targets and time-ordered split. A model should only be considered useful if it improves on the baseline on held-out dates and remains useful after realistic trading costs.
+
+## Explainable input features
+
+- `momentum_excess_20`, `momentum_excess_126`, `momentum_excess_252`: trailing stock return minus NIFTY 50 return over the same sessions.
+- `volatility_20`, `volatility_60`: annualized standard deviation of trailing daily returns.
+- `relative_volatility_20`: stock 20-session volatility divided by NIFTY 50 20-session volatility.
+- `sma_distance_20`, `sma_distance_50`, `sma_distance_200`: current close divided by its trailing simple moving average, minus 1.
+- `rsi_14`: 14-session relative strength index on a 0–100 scale.
+
+Each feature is calculated with data available on the as-of date. Future return columns are labels for training/evaluation only and must never be included in model inputs. Rows without a complete trailing feature window are omitted.

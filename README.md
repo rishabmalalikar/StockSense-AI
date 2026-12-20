@@ -51,3 +51,7 @@ Start the database with `docker compose up -d`, open `notebooks/01_explore_marke
 ## Forward targets and baseline
 
 Open `notebooks/02_targets_and_baseline.ipynb` with the **Python (Stock Advisor .venv)** kernel. It builds forward stock-versus-NIFTY-50 return labels, creates historical momentum scores, and evaluates an equal-weight top-10 baseline on the later 30% of benchmark dates using non-overlapping holding periods. The baseline is gross of costs and is only a historical learning exercise; see `docs/modeling.md` for the target definition and limitations.
+
+## Feature engineering notebook
+
+Open `notebooks/03_model_features.ipynb` with the **Python (Stock Advisor .venv)** kernel to calculate trailing excess momentum, realized volatility, moving-average distance, and RSI, then join those features to forward labels. This prepares the model dataset; it does not train a model. See `docs/modeling.md` for definitions and the no-lookahead rule.
