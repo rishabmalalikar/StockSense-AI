@@ -55,3 +55,7 @@ Open `notebooks/02_targets_and_baseline.ipynb` with the **Python (Stock Advisor 
 ## Feature engineering notebook
 
 Open `notebooks/03_model_features.ipynb` with the **Python (Stock Advisor .venv)** kernel to calculate trailing excess momentum, realized volatility, moving-average distance, and RSI, then join those features to forward labels. This prepares the model dataset; it does not train a model. See `docs/modeling.md` for definitions and the no-lookahead rule.
+
+## First model experiment
+
+Run `notebooks/04_train_first_model.ipynb` with the project kernel to train a logistic regression classifier for each horizon and compare its held-out top-10 picks with the momentum baseline. The chronological split purges training labels that reach into the test period. The first classifier underperformed the momentum baseline on this dataset, so it is an experiment rather than a candidate for the UI. See `docs/modeling.md` for the metrics and caveats.

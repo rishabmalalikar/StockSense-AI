@@ -30,3 +30,15 @@ Use the baseline as the reference point. Add explainable features next, then tra
 - `rsi_14`: 14-session relative strength index on a 0–100 scale.
 
 Each feature is calculated with data available on the as-of date. Future return columns are labels for training/evaluation only and must never be included in model inputs. Rows without a complete trailing feature window are omitted.
+
+## First classifier experiment
+
+The first model is a `StandardScaler` plus logistic regression pipeline, trained separately for each horizon. The split uses the earliest 70% of benchmark dates for training and the later 30% for testing. A training row is purged if its forward target ends on or after the test start date. The ten feature columns are the momentum, volatility, moving-average distance, and RSI inputs above.
+
+| Horizon | Held-out ROC AUC | Model mean top-10 excess | Momentum baseline mean excess | Holding periods |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 sessions | 0.493 | 0.91 pp | 1.00 pp | 40 |
+| 126 sessions | 0.527 | 10.12 pp | 12.77 pp | 6 |
+| 252 sessions | 0.513 | 22.52 pp | 30.11 pp | 3 |
+
+The classifier's mean top-10 excess return is below the momentum baseline at each horizon. The ROC AUC values are near 0.5. This single experiment gives no reason to use the classifier for recommendations. Results are gross of costs; the mid- and long-horizon samples are especially small.

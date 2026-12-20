@@ -31,3 +31,11 @@
 - Complete: supervised dataset builder joins trailing features to future excess-return labels and drops rows with incomplete feature windows or labels.
 - Notebook: `notebooks/03_model_features.ipynb` ran against PostgreSQL; no missing values remain in the generated model inputs.
 - Next: train a simple classifier with chronological date splits and compare its ranking with the Stage 3 momentum baseline.
+
+## Stage 5 — First classifier and held-out comparison
+
+- Complete: standardized logistic regression classifiers trained separately for 20/126/252-session outperformance targets.
+- Leakage control: chronological 70/30 split at 2023-09-04; training rows whose target ends on/after the test start were purged.
+- Held-out ROC AUC: 0.493 / 0.527 / 0.513. Model top-10 mean excess return was 0.91 / 10.12 / 22.52 percentage points versus the momentum baseline's 1.00 / 12.77 / 30.11.
+- Outcome: the first classifier did not beat the momentum baseline on mean excess return at any horizon. Keep the simple baseline as the current reference; do not treat this classifier as a recommendation model.
+- Caveats: one chronological split, only 6 and 3 long-horizon periods, no transaction costs, and current-constituent survivorship bias.
