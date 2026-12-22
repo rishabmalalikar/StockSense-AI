@@ -83,3 +83,9 @@
 - Complete: added a FastAPI app and responsive browser dashboard at `/` with short-, mid-, and long-horizon tabs, top-10 model rankings, momentum rank/excess comparison, training cutoff metadata, refresh behavior, and experimental-model caveats.
 - `python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000` serves the UI locally. The API recalculates rankings from PostgreSQL when the page loads or refresh is clicked.
 - Verification: local HTTP requests returned 200 for the page, JavaScript asset, and ranking endpoint; the endpoint returned 10 stocks for each horizon as of 2026-12-17.
+
+## Stage 11 — Dashboard comparison chart and themes
+
+- Complete: added a stock-versus-NIFTY 50 indexed-performance chart for the selected top-10 stock and selected horizon. Both series start at 100; the chart shows the full holding-period history and total return comparison.
+- Complete: added persistent light/dark theme switching and fixed the loading indicator so it hides when ranking data has rendered. Horizon changes also refresh the comparison chart for the selected stock.
+- Verification: page and ranking API returned 200; a 20-session comparison returned 21 aligned points through 2026-12-17.

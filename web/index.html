@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,52 +12,62 @@
     <div class="page-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Stock Advisor home">
-          <span class="brand-mark" aria-hidden="true">S</span>
-          <span>Stock<span class="brand-light">Advisor</span></span>
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>stock<span class="brand-light">sense</span></span>
         </a>
         <div class="topbar-right">
-          <span class="market-label"><span class="live-dot"></span> INDIA · NSE</span>
+          <span class="research-pill"><span class="research-dot"></span> RESEARCH MODE</span>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+            <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark</span>
+          </button>
           <button id="refresh-button" class="refresh-button" type="button" title="Recalculate rankings">
-            <span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh data</span>
+            <span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh</span>
           </button>
         </div>
       </header>
 
       <main>
-        <section class="intro">
-          <div>
-            <p class="eyebrow">POINT-IN-TIME MARKET RESEARCH</p>
-            <h1>Find your next<br /><span>market signal.</span></h1>
-            <p class="intro-copy">A research view of NIFTY 50 stocks ranked against the index using historical market data.</p>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="hero-spark">✳</span> DATA-DRIVEN RESEARCH · INDIA</p>
+            <h1>See the market<br /><span>from a new angle.</span></h1>
+            <p class="intro-copy">Explore NIFTY 50 stocks ranked by an experimental model, and compare their historical performance with the index.</p>
+            <div class="hero-footnote"><span class="hero-footnote-dot"></span><span>Point-in-time universe · Equal history for every stock</span></div>
           </div>
-          <div class="intro-note">
-            <span class="note-icon" aria-hidden="true">↗</span>
-            <div><strong>Built for learning</strong><p>Model rankings are compared with a simple momentum baseline.</p></div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+            <div class="visual-axis axis-x"></div><div class="visual-axis axis-y"></div>
+            <svg class="hero-chart" viewBox="0 0 360 210" fill="none">
+              <path d="M12 178 C42 166 49 145 76 151 S111 162 132 131 S163 136 185 112 S219 119 238 84 S273 95 292 58 S322 65 348 28" stroke="url(#heroLine)" stroke-width="4" stroke-linecap="round"/>
+              <path d="M12 178 C42 166 49 145 76 151 S111 162 132 131 S163 136 185 112 S219 119 238 84 S273 95 292 58 S322 65 348 28 V210 H12Z" fill="url(#heroFill)"/>
+              <circle cx="348" cy="28" r="7" fill="#71E0BD" stroke="#FFFFFF" stroke-width="4"/>
+              <defs><linearGradient id="heroLine" x1="12" y1="178" x2="348" y2="28"><stop stop-color="#76A4FF"/><stop offset="1" stop-color="#70E2BD"/></linearGradient><linearGradient id="heroFill" x1="180" y1="28" x2="180" y2="210"><stop stop-color="#74A2FF" stop-opacity=".2"/><stop offset="1" stop-color="#74A2FF" stop-opacity="0"/></linearGradient></defs>
+            </svg>
+            <div class="visual-chip chip-top"><span class="chip-dot"></span> NIFTY 50</div>
+            <div class="visual-chip chip-bottom"><span class="chip-arrow">↗</span> Compare performance</div>
           </div>
         </section>
 
         <section class="status-grid" aria-label="Data summary">
-          <article class="status-card"><div class="status-icon blue" aria-hidden="true">◷</div><div><span class="status-label">DATA AS OF</span><strong id="as-of-date">Loading…</strong></div></article>
-          <article class="status-card"><div class="status-icon green" aria-hidden="true">◎</div><div><span class="status-label">BENCHMARK</span><strong>NIFTY 50</strong></div></article>
-          <article class="status-card"><div class="status-icon violet" aria-hidden="true">⌁</div><div><span class="status-label">UNIVERSE</span><strong>50 active stocks</strong></div></article>
+          <article class="status-card"><div class="status-icon blue" aria-hidden="true">◷</div><div><span class="status-label">LATEST MARKET DATA</span><strong id="as-of-date">Loading…</strong></div><span class="status-accent"></span></article>
+          <article class="status-card"><div class="status-icon green" aria-hidden="true">◎</div><div><span class="status-label">BENCHMARK</span><strong>NIFTY 50 Index</strong></div><span class="status-accent"></span></article>
+          <article class="status-card"><div class="status-icon violet" aria-hidden="true">⌁</div><div><span class="status-label">CURRENT UNIVERSE</span><strong>50 active constituents</strong></div><span class="status-accent"></span></article>
+        </section>
+
+        <section class="section-heading">
+          <div><p class="eyebrow">MODEL SHORTLIST</p><h2>Explore the rankings</h2><p class="section-copy">Choose a time horizon, then select a stock to compare it with NIFTY 50.</p></div>
+          <div class="horizon-tabs" role="tablist" aria-label="Holding period">
+            <button class="horizon-tab active" role="tab" aria-selected="true" data-horizon="20"><span class="tab-title">Short</span><span class="tab-detail">20 sessions</span></button>
+            <button class="horizon-tab" role="tab" aria-selected="false" data-horizon="126"><span class="tab-title">Mid</span><span class="tab-detail">126 sessions</span></button>
+            <button class="horizon-tab" role="tab" aria-selected="false" data-horizon="252"><span class="tab-title">Long</span><span class="tab-detail">252 sessions</span></button>
+          </div>
         </section>
 
         <section class="recommendations-panel">
-          <div class="panel-heading">
-            <div><p class="eyebrow">MODEL SHORTLIST</p><h2>Top ranked stocks</h2></div>
-            <div class="horizon-tabs" role="tablist" aria-label="Holding period">
-              <button class="horizon-tab active" role="tab" aria-selected="true" data-horizon="20">Short <span>20 sessions</span></button>
-              <button class="horizon-tab" role="tab" aria-selected="false" data-horizon="126">Mid <span>126 sessions</span></button>
-              <button class="horizon-tab" role="tab" aria-selected="false" data-horizon="252">Long <span>252 sessions</span></button>
-            </div>
-          </div>
-          <div class="period-summary">
-            <div><span class="period-dot"></span><strong id="period-title">Short term</strong><span id="period-detail">Around 20 trading sessions</span></div>
-            <span class="period-tag">TOP 10 OF 50</span>
-          </div>
-          <div class="validation-note"><span aria-hidden="true">i</span><p><strong>Early model results:</strong> walk-forward validation currently shows weak ranking separation. Mid- and long-horizon tests have very few independent holding periods.</p></div>
+          <div class="panel-topline"><div class="current-period"><span class="period-dot"></span><strong id="period-title">Short term</strong><span id="period-detail">Around 20 trading sessions</span></div><span class="period-tag">TOP 10 OF 50</span></div>
+          <div class="validation-note"><span aria-hidden="true">i</span><p><strong>Early model results:</strong> validation shows weak ranking separation. Mid- and long-horizon tests have few independent holding periods.</p></div>
           <div id="error-state" class="error-state" hidden><strong>Rankings could not be loaded.</strong><p>Start PostgreSQL and check that the PIT market data and membership tables are loaded, then refresh.</p></div>
-          <div id="loading-state" class="loading-state"><span class="spinner"></span> Training models and ranking the latest session…</div>
+          <div id="loading-state" class="loading-state"><span class="spinner"></span><span>Training models and ranking the latest session…</span></div>
           <div id="table-wrap" class="table-wrap" hidden>
             <table>
               <thead><tr><th scope="col">RANK</th><th scope="col">COMPANY</th><th scope="col">MODEL SCORE <span class="info-tip" title="Ranking score only. It is not a calibrated probability of profit.">i</span></th><th scope="col">MOMENTUM RANK</th><th scope="col">EXCESS MOMENTUM</th></tr></thead>
@@ -67,15 +77,28 @@
           <div id="training-meta" class="training-meta" hidden></div>
         </section>
 
+        <section id="chart-panel" class="chart-panel">
+          <div class="chart-heading"><div><p class="eyebrow">RELATIVE PERFORMANCE</p><h2 id="chart-title">Stock vs NIFTY 50</h2><p id="chart-subtitle" class="section-copy">Select a company above to see its price path against the benchmark.</p></div><div class="chart-range" id="chart-range">—</div></div>
+          <div class="chart-summary">
+            <div class="chart-stat stock-stat"><span class="stat-line stock-line"></span><div><span id="stock-stat-label" class="chart-stat-label">SELECT A STOCK</span><strong id="stock-return">—</strong></div></div>
+            <div class="chart-stat benchmark-stat"><span class="stat-line benchmark-line"></span><div><span class="chart-stat-label">NIFTY 50</span><strong id="benchmark-return">—</strong></div></div>
+            <div class="chart-legend"><span class="legend-stock"></span> Selected stock <span class="legend-benchmark"></span> NIFTY 50</div>
+          </div>
+          <div id="chart-loading" class="chart-loading" hidden><span class="spinner"></span> Loading comparison…</div>
+          <div id="chart-error" class="chart-error" hidden>Price comparison is unavailable for this stock and period.</div>
+          <div class="chart-canvas-wrap"><canvas id="performance-chart" aria-label="Indexed stock and NIFTY 50 performance chart"></canvas></div>
+          <p class="chart-footnote">Both lines start at 100 on the first date. The chart shows historical close-to-close price movement over the selected horizon.</p>
+        </section>
+
         <section class="learning-grid">
-          <article class="learning-card"><span class="learning-number">01</span><div><h3>How to read the score</h3><p>Stocks are sorted by model score. The score helps rank this group; it is not a probability of profit or a return forecast.</p></div></article>
-          <article class="learning-card"><span class="learning-number">02</span><div><h3>Compare with momentum</h3><p>Momentum rank shows a stock's place when ranked only by trailing excess return versus NIFTY 50.</p></div></article>
-          <article class="learning-card"><span class="learning-number">03</span><div><h3>Check the data date</h3><p>Rankings use the latest available completed session. Refresh recalculates the models from the database.</p></div></article>
+          <article class="learning-card"><span class="learning-number">01</span><div><h3>Read the model score</h3><p>Stocks are sorted by score. It ranks this group; it is not a probability of profit or a return forecast.</p></div></article>
+          <article class="learning-card"><span class="learning-number">02</span><div><h3>Compare with momentum</h3><p>Momentum rank sorts stocks by trailing excess return against NIFTY 50.</p></div></article>
+          <article class="learning-card"><span class="learning-number">03</span><div><h3>Check the data date</h3><p>The screen uses the latest completed session available in the database.</p></div></article>
         </section>
 
         <aside class="disclaimer"><span class="disclaimer-icon" aria-hidden="true">!</span><p><strong>Educational research only.</strong> This project is not investment advice and is not provided by a SEBI-registered Investment Adviser or Research Analyst. Data may be delayed or incomplete. Past performance does not guarantee future results. Investments in securities are subject to market risks.</p></aside>
       </main>
-      <footer><span>STOCK ADVISOR · INDIA</span><span id="updated-time">Waiting for latest market data</span></footer>
+      <footer><span>STOCKSENSE AI · INDIA</span><span id="updated-time">Waiting for latest market data</span></footer>
     </div>
     <script src="/assets/app.js" defer></script>
   </body>

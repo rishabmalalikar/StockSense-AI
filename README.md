@@ -72,4 +72,4 @@ Start PostgreSQL with `docker compose up -d`, then run the local web app from th
 python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. The dashboard recalculates the 20-, 126-, and 252-session rankings from the latest completed session and shows each model rank beside the stock's momentum rank versus NIFTY 50. The model score is a ranking value, not a calibrated probability. See `docs/daily_recommendations.md` for the data cutoff and training method.
+Open `http://127.0.0.1:8000`. The dashboard recalculates the 20-, 126-, and 252-session rankings from the latest completed session and shows each model rank beside the stock's momentum rank versus NIFTY 50. Select a stock to plot its indexed historical return against NIFTY 50. A theme control switches between light and dark modes and remembers the selection in the browser. The model score is a ranking value, not a calibrated probability. See `docs/daily_recommendations.md` for the data cutoff and training method.
