@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: stock-advisor-web
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.7
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
