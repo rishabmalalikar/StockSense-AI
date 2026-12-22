@@ -56,3 +56,24 @@ At each rebalance, the model and momentum baseline each hold an equal-weight top
 | 252 sessions | 4 | 4 | 22.84 pp | 26.12 pp | 0.544 |
 
 The classifier's net mean excess return is higher than the momentum baseline only at 126 sessions. There are only 8 mid-horizon and 4 long-horizon holding periods, so those estimates are unstable. Transaction costs are simplified, survivorship bias remains, and the NIFTY comparison is gross. These results are not suitable for direct UI recommendations.
+
+## Historical constituent membership and evaluation limits
+
+The current universe file describes the current NIFTY 50 list. It must not be applied to every historical date when evaluating a strategy, because that uses knowledge of today's survivors. The project now includes a reconstructed membership interval archive and date lookup helpers. Membership intervals are half-open: a symbol is active from `valid_from`, up to but not including `valid_to`.
+
+The archive preserves its per-row source labels and URLs. It is a third-party reconstruction of public notices, with documented best-effort coverage before April 2018; treat it as provisional and verify it against official NSE records before relying on results. Historical membership alone does not correct the backtest: every member on each selection date also needs usable prices. Run `python -m ml.reports.membership_audit` to see current coverage in PostgreSQL. Do not report a PIT backtest while an active member is missing price data.
+
+The Stage 6 long-horizon estimates also remain low-sample: 8 non-overlapping 126-session periods and 4 non-overlapping 252-session periods. These counts should be shown beside any performance number; overlapping monthly labels are not independent observations.
+
+
+## Corporate-action-adjusted point-in-time data
+
+The current clean-price table stays as the existing reference. The point-in-time table combines it with historical member prices only in the new PIT dataset builder. Large-move review is scoped to each security's membership dates, while price rows after index exit are retained so a position's future return can still be measured.
+
+HDFC daily prices come from NSE's security-history endpoint. Twelve cash dividends are applied using the prior-close factor; source action rows are saved beside the local cache. HDFC-to-HDFC Bank merger conversion is not extended into a synthetic HDFC series, so labels whose endpoint crosses that merger are dropped. See the [NSE historical reports page](https://www.nseindia.in/static/resources/historical-reports-capital-market-daily-monthly-archives).
+
+Four >40% moves for INDUSINDBK and YESBANK match official NSE closes and are retained as warnings. YESBANK's March 2020 moves occurred during the moratorium and reconstruction period described by the [RBI scheme notice](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=49479).
+
+For the Tata Motors demerger, shareholders received one commercial-vehicle share per passenger-vehicle share. The stored holder-value series uses TMPV before the distribution and TMPV + TMCV after TMCV began trading. The 19 sessions between the record date and TMCV listing have no combined market mark, so labels crossing that gap are dropped. The [NSE symbol-change circular](https://nsearchives.nseindia.com/corporate/vinodn_16102025185058_CML70875.pdf) documents the change from TATAMOTORS to TMPV; the [company disclosure](https://www.bseindia.com/xml-data/corpfiling/AttachHis/9f4e773d-a80f-4975-a15e-fb36e36e51ad.pdf) documents the 1:1 entitlement.
+
+The audit finds 128 of 129 month ends with all 50 members priced. `python -m ml.reports.pit_dataset_audit` reports 907 / 767 / 641 complete full-universe dates for the 20 / 126 / 252-session horizons. These are overlapping supervised observations. Portfolio evaluation still needs non-overlapping holding periods and should report independent period counts separately.

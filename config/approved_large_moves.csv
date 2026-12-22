@@ -1,0 +1,5 @@
+canonical_symbol,date,source_url,notes
+INDUSINDBK,2020-03-26,https://www.nseindia.in/api/historicalOR/generateSecurityWiseHistoricalData?from=23-03-2020&to=30-03-2020&symbol=INDUSINDBK&type=priceVolumeDeliverable&series=EQ&csv=true,Official NSE close confirms a genuine 44.68% close-to-close rise; retain as an observed event
+YESBANK,2020-03-06,https://www.nseindia.in/api/historicalOR/generateSecurityWiseHistoricalData?from=02-03-2020&to=20-03-2020&symbol=YESBANK&type=priceVolumeDeliverable&series=EQ&csv=true,Official NSE close confirms the move during the RBI moratorium and reconstruction period
+YESBANK,2020-03-16,https://www.nseindia.in/api/historicalOR/generateSecurityWiseHistoricalData?from=02-03-2020&to=20-03-2020&symbol=YESBANK&type=priceVolumeDeliverable&series=EQ&csv=true,Official NSE close confirms the move after trading resumed during the 2020 reconstruction
+YESBANK,2020-03-17,https://www.nseindia.in/api/historicalOR/generateSecurityWiseHistoricalData?from=02-03-2020&to=20-03-2020&symbol=YESBANK&type=priceVolumeDeliverable&series=EQ&csv=true,Official NSE close confirms the move after trading resumed during the 2020 reconstruction

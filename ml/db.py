@@ -14,7 +14,8 @@ from dotenv import load_dotenv
 from ml.config import PROJECT_ROOT, load_universe
 from ml.data.ingest import _normalise_symbol_frame, yahoo_ticker
 
-SCHEMA_FILE = PROJECT_ROOT / "db" / "migrations" / "001_market_data.sql"
+SCHEMA_DIR = PROJECT_ROOT / "db" / "migrations"
+SCHEMA_FILE = SCHEMA_DIR / "001_market_data.sql"
 CLEAN_PRICE_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "volume", "price_was_filled"]
 QUALITY_COLUMNS = [
     "status", "rows", "history_days", "duplicate_dates", "missing_trading_days", "missing_pct",
@@ -42,12 +43,16 @@ def connect_database() -> psycopg.Connection:
 
 def initialize_database() -> None:
     """Apply the checked-in SQL schema migration if its tables are absent."""
-    schema = SCHEMA_FILE.read_text(encoding="utf-8-sig")
+    migrations = sorted(SCHEMA_DIR.glob("*.sql"))
+    if not migrations:
+        raise FileNotFoundError(f"no SQL migrations found in {SCHEMA_DIR}")
     with connect_database() as connection:
         with connection.cursor() as cursor:
-            for statement in schema.split(";"):
-                if statement.strip():
-                    cursor.execute(statement)
+            for migration in migrations:
+                schema = migration.read_text(encoding="utf-8-sig")
+                for statement in schema.split(";"):
+                    if statement.strip():
+                        cursor.execute(statement)
 
 
 def _python_value(value: Any) -> Any:
@@ -243,3 +248,150 @@ def table_counts() -> dict[str, int]:
 
 
 
+
+
+def persist_membership_history(history: pd.DataFrame, index_name: str = "NIFTY 50") -> int:
+    """Replace one index's membership intervals and return the stored row count."""
+    required = {"symbol", "valid_from", "valid_to", "source", "source_url", "notes"}
+    if not required.issubset(history.columns):
+        raise ValueError(f"membership history must include: {sorted(required)}")
+    records = [
+        (index_name, str(row.symbol), _python_value(row.valid_from), _python_value(row.valid_to),
+         str(row.source), str(row.source_url), str(row.notes))
+        for row in history.itertuples(index=False)
+    ]
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM index_membership_history WHERE index_name = %s", (index_name,))
+            cursor.executemany(
+                """INSERT INTO index_membership_history
+                   (index_name, symbol, valid_from, valid_to, source, source_url, notes)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                records,
+            )
+    return len(records)
+
+
+def membership_table_count(index_name: str = "NIFTY 50") -> int:
+    """Count stored membership intervals for one index."""
+    with connect_database() as connection:
+        return int(connection.execute(
+            "SELECT COUNT(*) FROM index_membership_history WHERE index_name = %s", (index_name,)
+        ).fetchone()[0])
+
+
+def persist_historical_member_prices(prices: pd.DataFrame, quality_report: pd.DataFrame) -> int:
+    """Replace PIT price rows and quality outcomes for the supplied symbols."""
+    quality_columns = [
+        "symbol", "status", "rows", "history_days", "missing_trading_days", "missing_pct",
+        "moves_over_40pct", "excluded_from_clean", "reason",
+    ]
+    missing = set(quality_columns) - set(quality_report.columns)
+    if missing:
+        raise ValueError(f"quality report is missing columns: {sorted(missing)}")
+    symbols = sorted(quality_report["symbol"].astype(str).unique().tolist())
+    if not symbols:
+        return 0
+    price_columns = ["date", "symbol", "open", "high", "low", "close", "volume", "price_was_filled"]
+    if not set(price_columns).issubset(prices.columns):
+        raise ValueError(f"prices must include columns: {price_columns}")
+    price_rows = []
+    selected = prices.loc[prices["symbol"].isin(symbols), price_columns]
+    for row in selected.itertuples(index=False):
+        volume = _python_value(row.volume)
+        price_rows.append((
+            str(row.symbol), pd.Timestamp(row.date).date(), _python_value(row.open),
+            _python_value(row.high), _python_value(row.low), _python_value(row.close),
+            int(volume) if volume is not None else None,
+            bool(_python_value(row.price_was_filled)),
+        ))
+    quality_rows = [
+        (
+            str(row.symbol), str(row.status), int(row.rows), int(row.history_days),
+            int(row.missing_trading_days), float(row.missing_pct), int(row.moves_over_40pct),
+            bool(row.excluded_from_clean), str(row.reason),
+        )
+        for row in quality_report[quality_columns].itertuples(index=False)
+    ]
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM pit_member_prices WHERE symbol = ANY(%s)", (symbols,))
+            cursor.execute("DELETE FROM pit_member_price_quality WHERE symbol = ANY(%s)", (symbols,))
+            if price_rows:
+                cursor.executemany(
+                    """INSERT INTO pit_member_prices
+                       (symbol, trade_date, open, high, low, close, volume, price_was_filled)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                    price_rows,
+                )
+            cursor.executemany(
+                """INSERT INTO pit_member_price_quality
+                   (symbol, status, rows, history_days, missing_trading_days, missing_pct,
+                    moves_over_40pct, excluded_from_clean, reason)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                quality_rows,
+            )
+    return len(price_rows)
+
+
+def read_historical_member_prices(
+    symbols: list[str] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> pd.DataFrame:
+    """Read separately stored point-in-time historical constituent prices."""
+    clauses: list[str] = []
+    params: list[Any] = []
+    if symbols:
+        clauses.append("symbol = ANY(%s)")
+        params.append(symbols)
+    if start_date:
+        clauses.append("trade_date >= %s")
+        params.append(start_date)
+    if end_date:
+        clauses.append("trade_date <= %s")
+        params.append(end_date)
+    query = "SELECT trade_date AS date, symbol, open, high, low, close, volume, price_was_filled FROM pit_member_prices"
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
+    query += " ORDER BY symbol, trade_date"
+    with connect_database() as connection:
+        rows = connection.execute(query, params).fetchall()
+    return pd.DataFrame(rows, columns=CLEAN_PRICE_COLUMNS)
+
+
+def historical_price_quality() -> pd.DataFrame:
+    """Read the latest validation outcome for each historical member symbol."""
+    query = """SELECT symbol, status, rows, history_days, missing_trading_days, missing_pct,
+                      moves_over_40pct, excluded_from_clean, reason
+               FROM pit_member_price_quality ORDER BY symbol"""
+    with connect_database() as connection:
+        rows = connection.execute(query).fetchall()
+    columns = ["symbol", "status", "rows", "history_days", "missing_trading_days", "missing_pct",
+               "moves_over_40pct", "excluded_from_clean", "reason"]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def read_membership_history(index_name: str = "NIFTY 50") -> pd.DataFrame:
+    """Read a stored index's membership intervals with provenance."""
+    query = """SELECT symbol, valid_from, valid_to, source, source_url, notes
+               FROM index_membership_history WHERE index_name = %s
+               ORDER BY symbol, valid_from"""
+    with connect_database() as connection:
+        rows = connection.execute(query, (index_name,)).fetchall()
+    return pd.DataFrame(rows, columns=["symbol", "valid_from", "valid_to", "source", "source_url", "notes"])
+
+
+def read_point_in_time_prices(
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> pd.DataFrame:
+    """Combine current clean prices with separately stored PIT holder-value series."""
+    current = read_clean_prices(start_date=start_date, end_date=end_date)
+    historical = read_historical_member_prices(start_date=start_date, end_date=end_date)
+    combined = pd.concat([current, historical], ignore_index=True)
+    duplicates = combined.duplicated(["symbol", "date"], keep=False)
+    if duplicates.any():
+        keys = combined.loc[duplicates, ["symbol", "date"]].drop_duplicates().head(5)
+        raise ValueError(f"duplicate current/PIT price keys: {keys.to_dict(orient='records')}")
+    return combined.sort_values(["symbol", "date"]).reset_index(drop=True)

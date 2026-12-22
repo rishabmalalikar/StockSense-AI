@@ -90,3 +90,13 @@ print(prices.head())
 ```
 
 The SQL migration is `db/migrations/001_market_data.sql`. Re-running `db-init` is safe because it uses `CREATE TABLE IF NOT EXISTS`.
+
+
+Load the reconstructed interval archive into PostgreSQL with `python -m ml.reports.load_membership`. This applies the idempotent migration in `db/migrations/002_index_membership.sql` and replaces the NIFTY 50 rows from the checked-in CSV. Membership rows keep their source URL and notes; former constituents do not require price rows to be present in `instruments`.
+
+
+Historical constituent prices are stored separately in `pit_member_prices`, with the latest per-symbol validation decision in `pit_member_price_quality`. Run `python -m ml.reports.load_historical_prices` to revalidate the files under ignored `data/raw_historical/` and replace those rows. The separate table keeps point-in-time history out of the current-universe snapshot until a coverage-aware backtest explicitly combines them.
+
+Historical provider ticker changes are recorded in `config/symbol_price_aliases.csv`; keep the archive symbol used by membership intervals separate from the ticker sent to Yahoo Finance.
+
+Use `read_point_in_time_prices()` to combine current clean prices with validated historical holder-value prices, and `read_membership_history()` to read the stored constituent intervals. `ml.pit.build_point_in_time_supervised_dataset()` filters by membership on each signal date and retains a date/horizon only when all 50 active stocks have feature rows and future labels.

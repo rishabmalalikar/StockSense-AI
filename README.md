@@ -1,6 +1,6 @@
 # Stock Advisor (India)
 
-An educational project that explores whether historical daily NSE prices can rank NIFTY 50 stocks above or below the NIFTY 50 benchmark over three forward periods: 20, 126 and 252 trading days. It will begin with a transparent baseline and compare it with machine-learning models using time-ordered validation and after-cost backtests. A React application is planned after the Python pipeline is evaluated.
+An educational project that explores whether historical daily NSE prices can rank NIFTY 50 stocks above or below the NIFTY 50 benchmark over three forward periods: 20, 126 and 252 trading days. It compares a transparent momentum baseline with machine-learning models using time-ordered validation and after-cost backtests. A local FastAPI dashboard displays the experimental daily rankings.
 
 ## Learning approach
 
@@ -63,3 +63,13 @@ Run `notebooks/04_train_first_model.ipynb` with the project kernel to train a lo
 ## Walk-forward evaluation
 
 Run `notebooks/05_walk_forward_costs.ipynb` to compare expanding-window logistic models with the momentum baseline after configured trading costs. The notebook uses four chronological test folds and purges training labels that cross each fold boundary. See `docs/modeling.md` for assumptions and preliminary results.
+
+## Daily ranking dashboard
+
+Start PostgreSQL with `docker compose up -d`, then run the local web app from the activated project environment:
+
+```powershell
+python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`. The dashboard recalculates the 20-, 126-, and 252-session rankings from the latest completed session and shows each model rank beside the stock's momentum rank versus NIFTY 50. The model score is a ranking value, not a calibrated probability. See `docs/daily_recommendations.md` for the data cutoff and training method.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Mapping
 
@@ -12,6 +13,7 @@ from ml.config import PROJECT_ROOT, load_settings
 from ml.data.ingest import PRICE_COLUMNS, RAW_DATA_DIR, _normalise_symbol_frame, load_raw_prices
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+APPROVED_MOVES_PATH = PROJECT_ROOT / "config" / "approved_large_moves.csv"
 PRICE_FIELDS = ["Open", "High", "Low", "Close"]
 OUTPUT_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "volume", "price_was_filled"]
 
@@ -52,6 +54,8 @@ def validate_prices(
     benchmark_symbol: str | None = None,
     quality_report_path: Path | None = None,
     prices_path: Path | None = None,
+    approved_large_moves: Mapping[str, set[date]] | None = None,
+    active_membership_intervals: Mapping[str, list[tuple[date, date | None]]] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return (quality report, clean long prices) and write both deliverables.
 
@@ -66,6 +70,16 @@ def validate_prices(
     quality_report_path = quality_report_path or PROCESSED_DIR / "quality_report.csv"
     prices_path = prices_path or PROCESSED_DIR / "prices.parquet"
     logger = logging.getLogger(__name__)
+    if approved_large_moves is None:
+        approved_large_moves = {}
+        if APPROVED_MOVES_PATH.exists():
+            approved = pd.read_csv(APPROVED_MOVES_PATH)
+            if not approved.empty:
+                approved["date"] = pd.to_datetime(approved["date"], errors="raise").dt.date
+                approved_large_moves = {
+                    str(symbol): set(group["date"])
+                    for symbol, group in approved.groupby("canonical_symbol")
+                }
     if benchmark_symbol not in raw_frames:
         raise ValueError(f"benchmark data is required: {benchmark_symbol}")
 
@@ -92,7 +106,15 @@ def validate_prices(
         invalid_price_count = int((frame[PRICE_FIELDS] <= 0).any(axis=1).sum())
         invalid_ohlc_count = int((frame["High"] < frame["Low"]).sum())
         daily_moves = frame["Close"].pct_change().abs()
-        large_move_count = int((daily_moves > 0.40).sum())
+        large_move_dates = set(daily_moves.index[daily_moves > 0.40].date)
+        if active_membership_intervals and symbol in active_membership_intervals:
+            intervals = active_membership_intervals[symbol]
+            large_move_dates = {
+                move_date for move_date in large_move_dates
+                if any(start <= move_date and (end is None or move_date < end) for start, end in intervals)
+            }
+        large_move_count = len(large_move_dates)
+        unreviewed_large_moves = large_move_dates - approved_large_moves.get(symbol, set())
         zero_volume_streak = _max_true_streak(frame["Volume"].fillna(False).eq(0))
 
         if frame.empty:
@@ -110,7 +132,7 @@ def validate_prices(
         history_days = int(frame["Close"].notna().sum())
         long_eligible = history_days >= 3 * 252
         dropped = bool(symbol != benchmark_symbol and missing_pct > 0.05)
-        excluded_quality = bool(invalid_price_count or invalid_ohlc_count or large_move_count)
+        excluded_quality = bool(invalid_price_count or invalid_ohlc_count or unreviewed_large_moves)
 
         reasons: list[str] = []
         if dropped:
@@ -119,8 +141,11 @@ def validate_prices(
             reasons.append("zero or negative prices")
         if invalid_ohlc_count:
             reasons.append("high below low")
-        if large_move_count:
-            reasons.append("single-day move above 40%; review corporate action adjustment")
+        if unreviewed_large_moves:
+            dates_text = ", ".join(str(value) for value in sorted(unreviewed_large_moves))
+            reasons.append(f"unreviewed single-day move above 40% on {dates_text}")
+        elif large_move_count:
+            reasons.append("large one-day moves verified against official NSE closes; retained")
         if zero_volume_streak >= 5:
             reasons.append("zero-volume streak of at least 5 days")
         if not long_eligible:

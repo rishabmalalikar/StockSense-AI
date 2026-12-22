@@ -11,6 +11,11 @@ data/raw/
 data/processed/
 models/*.joblib
 reports/figures/
+reports/pit_walk_forward/
+reports/daily_recommendations/
 *.egg-info/
 build/
 dist/
+
+data/raw_historical/
+data/raw_historical_nse/
