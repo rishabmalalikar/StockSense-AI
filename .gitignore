@@ -13,6 +13,7 @@ models/*.joblib
 reports/figures/
 reports/pit_walk_forward/
 reports/daily_recommendations/
+reports/pit_return_regression/
 *.egg-info/
 build/
 dist/

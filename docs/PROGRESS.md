@@ -89,3 +89,9 @@
 - Complete: added a stock-versus-NIFTY 50 indexed-performance chart for the selected top-10 stock and selected horizon. Both series start at 100; the chart shows the full holding-period history and total return comparison.
 - Complete: added persistent light/dark theme switching and fixed the loading indicator so it hides when ranking data has rendered. Horizon changes also refresh the comparison chart for the selected stock.
 - Verification: page and ranking API returned 200; a 20-session comparison returned 21 aligned points through 2026-12-17.
+
+## Stage 12 — Return regression candidate
+
+- Complete experiment: added a Ridge-regression candidate for total stock return, with point-in-time membership groups, chronological folds, and purged label boundaries.
+- Result: Ridge MAE/RMSE was worse than the fold-specific training-mean estimate at all horizons; R² was negative. The short top-10 portfolio had +0.528 pp net excess over 28 periods, while mid/long comparisons had only 3/1 periods.
+- Decision: keep regression estimates out of the UI for now. See `docs/return_regression.md`; next inspect residuals and feature behavior, then compare a small number of justified candidates under the same folds.
