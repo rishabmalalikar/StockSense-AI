@@ -95,3 +95,11 @@
 - Complete experiment: added a Ridge-regression candidate for total stock return, with point-in-time membership groups, chronological folds, and purged label boundaries.
 - Result: Ridge MAE/RMSE was worse than the fold-specific training-mean estimate at all horizons; R² was negative. The short top-10 portfolio had +0.528 pp net excess over 28 periods, while mid/long comparisons had only 3/1 periods.
 - Decision: keep regression estimates out of the UI for now. See `docs/return_regression.md`; next inspect residuals and feature behavior, then compare a small number of justified candidates under the same folds.
+
+
+## Stage 13 — Return-regression residual diagnostics
+
+- Complete: added fold-level bias/error, predicted-return bucket, feature/residual correlation, and standardized coefficient reports for the Ridge candidate.
+- Finding: prediction buckets do not show a stable relationship with realized returns; short-horizon predictions especially overstate the highest bucket. Fold bias also changes direction and size, which points to unstable calibration.
+- The 252-session diagnostics contain only one fold and 50 rows. All daily residual rows overlap, so they are descriptive diagnostics rather than independent evidence.
+- Decision: keep predicted returns out of the dashboard. Next compare one justified nonlinear candidate with Ridge and the training-mean baseline using identical purged folds.

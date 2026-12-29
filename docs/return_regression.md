@@ -22,6 +22,8 @@ Daily prediction rows overlap because adjacent feature dates share much of their
 
 The reports are written to the ignored `reports/pit_return_regression/` folder. Do not display a point estimate as a reliable user-facing forecast unless walk-forward errors and uncertainty have been reviewed first.
 
+The command also saves residual diagnostics: `residual_by_fold.csv` shows where the model over- or under-predicts (`actual - predicted`, so a positive bias means under-prediction); `residual_by_prediction_bucket.csv` checks whether higher predicted-return groups also had higher average realized returns; `feature_residual_correlations.csv` finds features associated with remaining errors; and `coefficient_summary.csv` summarizes standardized Ridge weights across folds. These are exploratory diagnostics on overlapping daily rows, not independent significance tests.
+
 ## First result
 
 The first run used the current PIT snapshot and four chronological folds. The return model did not beat the fold-specific training-mean predictor on MAE or RMSE at any horizon:
@@ -35,3 +37,12 @@ The first run used the current PIT snapshot and four chronological folds. The re
 Error values are percentage points of total return. The short-horizon regression-ranked portfolio averaged +0.528 pp net excess over NIFTY 50 across 28 non-overlapping periods, compared with -0.251 pp for momentum. The 126-session comparison had only 3 periods (+0.061 pp for regression vs -1.286 pp for momentum), and the 252-session comparison had 1 period (-6.445 pp vs +4.284 pp). These portfolio numbers do not repair the weak return-error results, and the longer horizons cannot support a conclusion.
 
 For now, the return regression is an experiment only. Next, inspect its residuals and feature behavior, then compare a small number of better-justified models under the same folds before deciding whether any estimated return belongs in the UI.
+
+
+## Residual review
+
+The diagnostics show why the model should not yet display return estimates. Bias (`actual - predicted`) changes direction across short-horizon folds: the model underpredicts by 4.346 percentage points in one fold, then overpredicts by 1.591 and 1.236 points in later folds. That is unstable calibration, even though daily rows overlap and should not be treated as independent observations.
+
+Predicted-return buckets also fail to order realized returns consistently. At 20 sessions, the highest predicted bucket averaged +3.979% predicted but only +1.599% realized. At 126 sessions the predicted bucket means span +0.149% to +9.968%, while realized means are +2.503% to +6.623% and are not monotonic. The 252-session report has only 50 rows from one fold, so its bucket pattern is too small to interpret.
+
+Some features correlate with residuals (for example, short-horizon relative volatility), which suggests the linear model leaves structure unexplained. These correlations are exploratory and do not prove a feature will improve forecasts. The next experiment should compare one justified nonlinear candidate against Ridge and the training-mean baseline using the same chronological, purged folds.
