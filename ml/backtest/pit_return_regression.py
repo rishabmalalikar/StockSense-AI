@@ -6,6 +6,7 @@ from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.pipeline import Pipeline
@@ -99,8 +100,15 @@ def run_pit_return_regression(
                 continue
             model = _new_return_model()
             model.fit(train[feature_columns], train["forward_stock_return"].astype(float))
+            tree_model = HistGradientBoostingRegressor(
+                max_iter=100, learning_rate=0.05, max_leaf_nodes=7,
+                min_samples_leaf=30, l2_regularization=1.0,
+                random_state=42,
+            )
+            tree_model.fit(train[feature_columns], train["forward_stock_return"].astype(float))
             scored = test.copy()
             scored["predicted_stock_return"] = model.predict(test[feature_columns])
+            scored["predicted_tree_return"] = tree_model.predict(test[feature_columns])
             scored["training_mean_return"] = float(train["forward_stock_return"].mean())
             scored["fold"] = fold + 1
             prediction_frames.append(scored)
@@ -156,6 +164,9 @@ def run_pit_return_regression(
                     "ridge_return_model": candidates.sort_values(
                         ["predicted_stock_return", "symbol"], ascending=[False, True]
                     ).head(top_n),
+                    "hist_gradient_boosting": candidates.sort_values(
+                        ["predicted_tree_return", "symbol"], ascending=[False, True]
+                    ).head(top_n),
                     "momentum_baseline": candidates.sort_values(
                         [momentum_column, "symbol"], ascending=[False, True]
                     ).head(top_n),
@@ -167,7 +178,7 @@ def run_pit_return_regression(
                         "target_date": target_date,
                         "horizon": horizon,
                         "strategy": strategy,
-                        "mean_predicted_stock_return": float(picked["predicted_stock_return"].mean()) if strategy == "ridge_return_model" else np.nan,
+                        "mean_predicted_stock_return": float(picked["predicted_stock_return"].mean()) if strategy == "ridge_return_model" else (float(picked["predicted_tree_return"].mean()) if strategy == "hist_gradient_boosting" else np.nan),
                         "mean_actual_stock_return": float(picked["forward_stock_return"].mean()),
                         "benchmark_return": float(picked["forward_benchmark_return"].iloc[0]),
                         "actual_excess_return": float(picked["forward_excess_return"].mean()),
@@ -203,19 +214,25 @@ def run_pit_return_regression(
         actual = horizon_predictions["forward_stock_return"].astype(float)
         predicted = horizon_predictions["predicted_stock_return"].astype(float)
         naive = horizon_predictions["training_mean_return"].astype(float)
-        summary_rows.append({
-            "horizon": horizon,
-            "prediction_rows_overlapping": len(horizon_predictions),
-            "evaluated_folds": int(horizon_predictions["fold"].nunique()),
-            "model_mae_pct_points": float(mean_absolute_error(actual, predicted) * 100),
-            "training_mean_mae_pct_points": float(mean_absolute_error(actual, naive) * 100),
-            "model_rmse_pct_points": float(np.sqrt(mean_squared_error(actual, predicted)) * 100),
-            "training_mean_rmse_pct_points": float(np.sqrt(mean_squared_error(actual, naive)) * 100),
-            "model_r2": float(r2_score(actual, predicted)) if len(actual) > 1 else np.nan,
-            "mean_predicted_return_pct": float(predicted.mean() * 100),
-            "mean_actual_return_pct": float(actual.mean() * 100),
-        })
-        for strategy in ("ridge_return_model", "momentum_baseline"):
+        for candidate, prediction_column in (
+            ("ridge_return_model", "predicted_stock_return"),
+            ("hist_gradient_boosting", "predicted_tree_return"),
+        ):
+            candidate_prediction = horizon_predictions[prediction_column].astype(float)
+            summary_rows.append({
+                "horizon": horizon,
+                "strategy": candidate,
+                "prediction_rows_overlapping": len(horizon_predictions),
+                "evaluated_folds": int(horizon_predictions["fold"].nunique()),
+                "model_mae_pct_points": float(mean_absolute_error(actual, candidate_prediction) * 100),
+                "training_mean_mae_pct_points": float(mean_absolute_error(actual, naive) * 100),
+                "model_rmse_pct_points": float(np.sqrt(mean_squared_error(actual, candidate_prediction)) * 100),
+                "training_mean_rmse_pct_points": float(np.sqrt(mean_squared_error(actual, naive)) * 100),
+                "model_r2": float(r2_score(actual, candidate_prediction)) if len(actual) > 1 else np.nan,
+                "mean_predicted_return_pct": float(candidate_prediction.mean() * 100),
+                "mean_actual_return_pct": float(actual.mean() * 100),
+            })
+        for strategy in ("ridge_return_model", "hist_gradient_boosting", "momentum_baseline"):
             tested = periods.loc[
                 periods["horizon"].eq(horizon) & periods["strategy"].eq(strategy)
             ]
@@ -223,7 +240,7 @@ def run_pit_return_regression(
                 "horizon": horizon,
                 "strategy": strategy,
                 "independent_holding_periods": len(tested),
-                "mean_predicted_return_pct": float(tested["mean_predicted_stock_return"].mean() * 100) if strategy == "ridge_return_model" else np.nan,
+                "mean_predicted_return_pct": float(tested["mean_predicted_stock_return"].mean() * 100) if strategy in {"ridge_return_model", "hist_gradient_boosting"} else np.nan,
                 "mean_actual_return_pct": float(tested["mean_actual_stock_return"].mean() * 100),
                 "mean_net_excess_pct_points": float(tested["net_excess_return"].mean() * 100),
                 "periods_beating_benchmark_net_pct": float(tested["net_excess_return"].gt(0).mean() * 100),

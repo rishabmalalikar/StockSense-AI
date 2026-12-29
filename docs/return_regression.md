@@ -46,3 +46,21 @@ The diagnostics show why the model should not yet display return estimates. Bias
 Predicted-return buckets also fail to order realized returns consistently. At 20 sessions, the highest predicted bucket averaged +3.979% predicted but only +1.599% realized. At 126 sessions the predicted bucket means span +0.149% to +9.968%, while realized means are +2.503% to +6.623% and are not monotonic. The 252-session report has only 50 rows from one fold, so its bucket pattern is too small to interpret.
 
 Some features correlate with residuals (for example, short-horizon relative volatility), which suggests the linear model leaves structure unexplained. These correlations are exploratory and do not prove a feature will improve forecasts. The next experiment should compare one justified nonlinear candidate against Ridge and the training-mean baseline using the same chronological, purged folds.
+
+
+## Nonlinear candidate comparison
+
+A small `HistGradientBoostingRegressor` candidate was added to the same expanding chronological folds and purged label boundaries. It uses shallow trees, a limited number of boosting rounds, and a fixed seed. This is a controlled first comparison, not an extensive hyperparameter search.
+
+| Horizon | Candidate | MAE (pp) | Training-mean MAE (pp) | RMSE (pp) | Training-mean RMSE (pp) | Non-overlapping top-10 periods | Mean net excess (pp) |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 sessions | Ridge | 5.386 | 5.296 | 7.131 | 6.968 | 28 | +0.528 |
+| 20 sessions | Gradient boosting | 5.364 | 5.296 | 7.038 | 6.968 | 28 | +0.411 |
+| 126 sessions | Ridge | 10.791 | 10.623 | 14.188 | 13.920 | 3 | +0.061 |
+| 126 sessions | Gradient boosting | 11.022 | 10.623 | 14.269 | 13.920 | 3 | -2.885 |
+| 252 sessions | Ridge | 15.346 | 14.968 | 19.653 | 18.485 | 1 | -6.445 |
+| 252 sessions | Gradient boosting | 15.333 | 14.968 | 18.467 | 18.485 | 1 | -6.515 |
+
+The nonlinear model is marginally better than Ridge for short-horizon error, but it still loses to the training-mean baseline and its top-10 portfolio is below Ridge. At 126 sessions it is worse than both Ridge and the mean baseline. At 252 sessions, tiny error differences come from just one fold and one holding period, so they are not meaningful evidence of an improvement.
+
+Decision: neither candidate is ready to provide a user-facing expected return. The next useful project step is to improve data coverage and collect more independent medium- and long-horizon periods, then rerun this fixed comparison. Avoid tuning repeatedly against this same small validation history.

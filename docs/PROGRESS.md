@@ -103,3 +103,10 @@
 - Finding: prediction buckets do not show a stable relationship with realized returns; short-horizon predictions especially overstate the highest bucket. Fold bias also changes direction and size, which points to unstable calibration.
 - The 252-session diagnostics contain only one fold and 50 rows. All daily residual rows overlap, so they are descriptive diagnostics rather than independent evidence.
 - Decision: keep predicted returns out of the dashboard. Next compare one justified nonlinear candidate with Ridge and the training-mean baseline using identical purged folds.
+
+
+## Stage 14 — Nonlinear return-model comparison
+
+- Complete: added a shallow `HistGradientBoostingRegressor` candidate to the same PIT chronological folds and purged label boundaries used by Ridge. The report now compares both candidates with the fold-specific training-mean baseline and the momentum portfolio.
+- Result: boosting slightly improved short-horizon error over Ridge but remained worse than the training-mean baseline and produced a smaller net excess (+0.411 pp vs Ridge +0.528 pp across 28 periods). Mid-horizon boosting was worse than Ridge; long-horizon tiny error differences are based on one fold/period.
+- Decision: keep expected-return estimates out of the UI. Focus the next step on data coverage and more independent holding periods before considering further tuning. See `docs/return_regression.md`.
